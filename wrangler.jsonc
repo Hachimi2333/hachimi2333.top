@@ -1,0 +1,11 @@
+// Copyright (c) 2026 Hachimi2333
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hachimi2333-top",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}
