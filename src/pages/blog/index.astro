@@ -1,0 +1,41 @@
+---
+// Copyright (c) 2026 Hachimi2333
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+import { getPublishedPosts, groupPostsByYear } from '../../lib/posts';
+import { SITE_NAME } from '../../lib/site';
+
+const posts = await getPublishedPosts();
+const yearGroups = groupPostsByYear(posts);
+---
+
+<BaseLayout
+  titleZh={`博客 · ${SITE_NAME}`}
+  titleEn={`Blog · ${SITE_NAME}`}
+  description="Hachimi2333's blog archive."
+  active="blog"
+  linkHome
+>
+  <section class="intro" aria-label="Blog">
+    <h1 class="intro-title" data-zh="博客" data-en="Blog">
+      博客
+    </h1>
+    <p
+      data-zh="记录折腾项目时的笔记、想法与碎碎念。"
+      data-en="Notes, thoughts, and occasional ramblings."
+    >
+      记录折腾项目时的笔记、想法与碎碎念。
+    </p>
+  </section>
+
+  {yearGroups.map((group) => (
+    <section class="year-group" aria-label={group.year}>
+      <h2 class="year-label">{group.year}</h2>
+      <ul class="post-list">
+        {group.posts.map((post) => (
+          <PostItem post={post} />
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+// Copyright (c) 2026 Hachimi2333
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, type PostEntry } from '../../lib/posts';
+import { SITE_NAME } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: index > 0 ? posts[index - 1] : null,
+      older: index + 1 < posts.length ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  newer: PostEntry | null;
+  older: PostEntry | null;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const published = formatDate(post.data.published);
+const titleEn = post.data.title_en;
+---
+
+<BaseLayout
+  titleZh={`${post.data.title} · ${SITE_NAME}`}
+  titleEn={`${titleEn || post.data.title} · ${SITE_NAME}`}
+  description={post.data.description || post.data.title}
+  active="blog"
+>
+  <a class="back-link" href="/blog/" data-zh="← 返回博客" data-en="← Back to blog">
+    ← 返回博客
+  </a>
+
+  <article>
+    <header class="article-header">
+      <h1
+        class="article-title"
+        data-zh={titleEn ? post.data.title : undefined}
+        data-en={titleEn || undefined}
+      >
+        {post.data.title}
+      </h1>
+      <div class="article-meta">
+        <time datetime={published}>{published}</time>
+        {post.data.category ? ` · ${post.data.category}` : ''}
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {(newer || older) && (
+    <nav class="post-nav" aria-label="Post navigation">
+      {newer && <a href={`/posts/${newer.id}/`}>← {newer.data.title}</a>}
+      {older && (
+        <a class="post-nav-next" href={`/posts/${older.id}/`}>
+          {older.data.title} →
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>

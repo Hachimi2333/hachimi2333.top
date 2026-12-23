@@ -1,0 +1,22 @@
+---
+// Copyright (c) 2026 Hachimi2333
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../lib/site';
+---
+
+<BaseLayout
+  titleZh={`404 · ${SITE_NAME}`}
+  titleEn={`404 · ${SITE_NAME}`}
+  description="Page not found."
+  linkHome
+>
+  <section class="intro" aria-label="Not found">
+    <h1 class="intro-title">404</h1>
+    <p data-zh="页面不存在。" data-en="Page not found.">
+      页面不存在。
+    </p>
+  </section>
+  <a class="back-link" href="/" data-zh="← 返回首页" data-en="← Back to home">
+    ← 返回首页
+  </a>
+</BaseLayout>
