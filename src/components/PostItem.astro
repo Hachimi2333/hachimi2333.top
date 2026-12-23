@@ -1,0 +1,25 @@
+---
+// Copyright (c) 2026 Hachimi2333
+import { formatDate, type PostEntry } from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const published = formatDate(post.data.published);
+const titleEn = post.data.title_en;
+---
+
+<li class="post-item">
+  <a
+    href={`/posts/${post.id}/`}
+    data-zh={titleEn ? post.data.title : undefined}
+    data-en={titleEn || undefined}
+  >
+    {post.data.title}
+  </a>
+  <time class="post-date" datetime={published}>
+    {published}
+  </time>
+</li>

@@ -1,0 +1,183 @@
+---
+// Copyright (c) 2026 Hachimi2333
+import '../styles/global.css';
+import { AVATAR_URL, GITHUB_URL, SITE_NAME } from '../lib/site';
+
+interface Props {
+  titleZh: string;
+  titleEn: string;
+  description: string;
+  active?: 'home' | 'blog';
+  linkHome?: boolean;
+}
+
+const { titleZh, titleEn, description, active, linkHome = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-zh={titleZh} data-en={titleEn}>{titleZh}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/webp" href={AVATAR_URL} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+    />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'dark')
+          document.documentElement.setAttribute('data-theme', 'dark');
+        if (localStorage.getItem('lang') === 'en') {
+          document.documentElement.setAttribute('data-lang', 'en');
+          document.documentElement.setAttribute('lang', 'en');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <a class="brand" href="/">
+          {SITE_NAME}
+        </a>
+        <nav class="nav" aria-label="Navigation">
+          <a
+            href="/"
+            aria-current={active === 'home' ? 'page' : undefined}
+            data-zh="首页"
+            data-en="Home"
+          >
+            首页
+          </a>
+          <a
+            href="/blog/"
+            aria-current={active === 'blog' ? 'page' : undefined}
+            data-zh="博客"
+            data-en="Blog"
+          >
+            博客
+          </a>
+          <button id="lang-toggle" class="text-btn" type="button" aria-label="Switch to English">
+            EN
+          </button>
+          <button id="theme-toggle" class="text-btn" type="button" aria-label="切换到深色模式">
+            深色
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>© 2026 {SITE_NAME}</span>
+        <div class="footer-links">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          {linkHome ? (
+            <a href="/" data-zh="首页" data-en="Home">
+              首页
+            </a>
+          ) : (
+            <a href="/blog/" data-zh="博客" data-en="Blog">
+              博客
+            </a>
+          )}
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const langBtn = document.getElementById('lang-toggle');
+
+      function getTheme(): 'dark' | 'light' {
+        return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      }
+
+      function getLang(): 'en' | 'zh' {
+        return root.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+      }
+
+      function applyTexts(): void {
+        const lang = getLang();
+        const theme = getTheme();
+
+        root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+
+        const nodes = document.querySelectorAll<HTMLElement>('[data-zh][data-en]');
+        for (const node of nodes) {
+          const value = node.getAttribute(`data-${lang}`);
+          if (value !== null) {
+            node.textContent = value;
+          }
+        }
+
+        const titleEl = document.querySelector<HTMLTitleElement>('title[data-zh][data-en]');
+        if (titleEl) {
+          const title = titleEl.getAttribute(`data-${lang}`);
+          if (title !== null) {
+            document.title = title;
+          }
+        }
+
+        if (langBtn) {
+          langBtn.textContent = lang === 'en' ? '中文' : 'EN';
+          langBtn.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
+        }
+
+        if (themeBtn) {
+          if (lang === 'en') {
+            themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+            themeBtn.setAttribute(
+              'aria-label',
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+            );
+          } else {
+            themeBtn.textContent = theme === 'dark' ? '浅色' : '深色';
+            themeBtn.setAttribute(
+              'aria-label',
+              theme === 'dark' ? '切换到浅色模式' : '切换到深色模式',
+            );
+          }
+        }
+      }
+
+      applyTexts();
+
+      themeBtn?.addEventListener('click', () => {
+        const next = getTheme() === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') {
+          root.setAttribute('data-theme', 'dark');
+        } else {
+          root.removeAttribute('data-theme');
+        }
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+        applyTexts();
+      });
+
+      langBtn?.addEventListener('click', () => {
+        const next = getLang() === 'en' ? 'zh' : 'en';
+        if (next === 'en') {
+          root.setAttribute('data-lang', 'en');
+        } else {
+          root.removeAttribute('data-lang');
+        }
+        try {
+          localStorage.setItem('lang', next);
+        } catch {}
+        applyTexts();
+      });
+    </script>
+  </body>
+</html>
